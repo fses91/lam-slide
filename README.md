@@ -65,7 +65,7 @@ Download the MD17 dataset in `.npz` format from [here](http://www.sgdml.org/#dat
 # First stage (Encoder-Decoder)
 python experiment=md17/first-stage
 
-# Second stage (Diffusion)
+# Second stage (Latent)
 python experiment=md17/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
@@ -82,7 +82,7 @@ Then move the preprocessed files in the folder `processed_data_diverse` into `da
 # First stage (Encoder-Decoder)
 python experiment=pedestrian/first-stage
 
-# Second stage (Diffusion)
+# Second stage (Latent)
 python experiment=pedestrian/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
@@ -98,7 +98,7 @@ Download the data from [here](https://github.com/xupei0610/SocialVAE/tree/main/d
 # First stage (Encoder-Decoder)
 python experiment=nba/first-stage
 
-# Second stage (Diffusion)
+# Second stage (Latent)
 python experiment=nba/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
@@ -127,7 +127,7 @@ python scripts/process_4AA.py --split data/mdgen/splits/4AA_test.csv --outdir da
 # First stage (Encoder-Decoder)
 python experiment=peptide/first-stage
 
-# Second stage (Diffusion)
+# Second stage (Latent)
 python experiment=peptide/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
