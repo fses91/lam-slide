@@ -12,4 +12,4 @@
 
 ## Tetrapeptides
 
-[APWF](images/APWF_text.gif)
+![APWF](images/APWF_text.gif)
