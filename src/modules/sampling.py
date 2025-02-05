@@ -1,3 +1,4 @@
+import tempfile
 from typing import Dict
 
 import mdtraj as md
@@ -19,19 +20,16 @@ class SIAtom14SamplingWrapper:
         self,
         model,
     ):
-        """Wrapper for sampling from a model that outputs atom14 positions.
-
-        Args:
-            model: Model to sample from.
-        """
         self.model = model
 
     def create_batch(
         self,
         pos: Tensor,  # [R, 3]
         res: Tensor,  # [R]
+        res_mask: Tensor,  # [R]
     ) -> Dict[str, Tensor]:
         T = self.model.hparams.n_timesteps
+        pos = pos * res_mask[..., None].to(pos.device)
         batch = {
             "atom14_pos": repeat(pos, "R A D -> 1 T R A D", T=T),
             "aatype": repeat(res, "R -> 1 T R", T=T),
@@ -47,27 +45,18 @@ class SIAtom14SamplingWrapper:
         self,
         cond_pos: Tensor,
         res: Tensor,
+        res_mask: Tensor,
         num_rollouts: int = 1,
     ) -> Tensor:
-        """Sample a trajectory from the model. To sample we need a single frame from a trajectory.
-
-        Args:
-            cond_pos: [R, 14, 3] atom positions in atom14 format
-            res: [R] residue types
-            num_rollouts: Number of rollouts to sample.
-
-        Returns:
-            A trajectory object containing the sampled positions.
-        """
         cond_pos = (cond_pos - self.model.shift) / self.model.scale
         pos = cond_pos.clone()
-        batch = self.create_batch(pos=pos, res=res)
 
         rollouts = []
         for _ in tqdm(range(num_rollouts)):
+            batch = self.create_batch(pos=pos, res=res, res_mask=res_mask)
             pred_pos = self.model.sample(batch)["atom14_pos"]
-            pos = pred_pos[-1].clone()
             rollouts.append(pred_pos)
+            pos = pred_pos[-1].clone()
 
         positions = torch.cat(rollouts)
         positions[0] = cond_pos
@@ -94,14 +83,15 @@ class SIAtom14SamplingWrapper:
         cond_pos = traj_to_atom14(traj[cond_frame_idx])[0]
 
         res = np.array([restype_order[resi.code] for resi in traj.top.residues])
-        res_mask = restype_atom14_mask[res]
+        res_mask = torch.from_numpy(restype_atom14_mask[res]).to(torch.bool)
 
         cond_pos = torch.from_numpy(cond_pos).to(torch.float32)
         res = torch.from_numpy(res).to(torch.long)
 
-        preds_pos = self.sample_rollout(cond_pos, res, num_rollouts)
+        preds_pos = self.sample_rollout(cond_pos, res, res_mask, num_rollouts)
         preds_pos = preds_pos.detach().cpu().numpy()
         res = res.detach().cpu().numpy()
+        res_mask = res_mask.detach().cpu().numpy()
 
         preds_pos = preds_pos * res_mask[None, ..., None]
         preds_pos = rearrange(preds_pos, "T R A D -> T R A D", A=14)
