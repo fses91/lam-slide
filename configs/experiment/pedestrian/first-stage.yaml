@@ -7,6 +7,8 @@ defaults:
   - override /trainer: default
 
 first_stage: True
+num_timesteps: 20
+num_entities: 10
 
 # Dataset-specific parameters, these are positional mean and std of the train set.
 dataset: all

@@ -1,8 +1,8 @@
 # @package _global_
 
 defaults:
-  - /model/peptide_atom14@model: first-stage
-  - /data: peptide_atom14_v3
+  - /model/peptide@model: first-stage
+  - /data: peptide
   - override /logger: wandb
   - override /trainer: default
 
@@ -10,6 +10,7 @@ first_stage: True
 
 datasource: mdgen
 dataset: 4AA-sims
+num_entities: 8
 input_noise: 0
 shift: 0
 scale: 1
@@ -32,10 +33,6 @@ callbacks:
   model_checkpoint:
     monitor: val/loss
     mode: min
-  # point_cloud_visualizer:
-  #   _target_: src.modules.callbacks.PointCloudVisualizationCallback
-  #   _convert_: all
-  #   ax_range: [-2, 2]
   config_lr_scheduler:
     _target_: src.callbacks.config_lr_scheduler.ConfigLRScheduler
 

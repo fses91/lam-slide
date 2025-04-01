@@ -21,6 +21,7 @@ tags: ["dev"]
 train: True
 test: False
 ckpt_path: null
+test_ckpt: last
 seed: 42
 log_grads: False
 matmul_precision: high

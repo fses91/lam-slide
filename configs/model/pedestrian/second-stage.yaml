@@ -2,7 +2,7 @@ defaults:
   - _self_
 
 # Model Configuration
-_target_: src.models.composites.second_stage.pedestrian.PedestrianLitModule
+_target_: src.models.composites.second_stage.pedestrian.Wrapper
 _recursive_: False
 monitor: val/loss
 interval: step
@@ -11,10 +11,8 @@ cond_idx: [0, 8]
 K: 20
 num_runs: 20
 post_process: False
-weight_pos_loss: 0.25
-weight_inter_dist_loss: 0.25
-weight_si_loss: 1.0
 mask_cond_mean: True
+num_timesteps: ${num_timesteps}
 
 first_stage_model:
   class_name: null
@@ -34,6 +32,20 @@ backbone:
   normalize: True
   attention_mode: scaled_dot_product
   share_weights: False
+
+loss:
+  _target_: src.models.composites.second_stage.pedestrian.Loss
+  weight_si_loss: 1.0
+  weight_pos_loss: 0.25
+  weight_inter_dist_loss: 0.25
+  weight_norm_loss: 0.0
+  loss_pos:
+    _target_: src.modules.losses.MaskedMSELoss
+  loss_inter_dist:
+    _target_: src.modules.losses.InterDistanceLoss
+  loss_norm:
+    _target_: src.modules.losses.MaskedNormLoss
+  calc_additional_losses: True
 
 transport:
   _target_: src.modules.transport.CreateTransport

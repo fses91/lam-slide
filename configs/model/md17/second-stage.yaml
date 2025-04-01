@@ -1,14 +1,12 @@
-_target_: src.models.composites.second_stage.md17_pos.MD17PosLitModule
+_target_: src.models.composites.second_stage.md17.Wrapper
 _recursive_: False
 monitor: val/loss
 interval: step
 compile: ${compile}
 n_atom_types: ${n_atom_types}
 cond_idx: [0, 10]
-weight_pos_loss: 0.25
-weight_inter_dist_loss: 0.25
-weight_si_loss: 1.0
 mask_cond_mean: True
+num_timesteps: ${num_timesteps}
 
 backbone:
   _target_: src.models.components.latent.latent_si_v31.LatentSIV3
@@ -21,7 +19,21 @@ backbone:
   theta: 10_000
   normalize: True
   attention_mode: scaled_dot_product
-  reset_parameters: True
+  reset_parameters: False
+
+loss:
+  _target_: src.models.composites.second_stage.md17.Loss
+  weight_si_loss: 1.0
+  weight_pos_loss: 0.25
+  weight_inter_dist_loss: 0.25
+  weight_norm_loss: 0.0
+  loss_pos:
+    _target_: src.modules.losses.MaskedMSELoss
+  loss_inter_dist:
+    _target_: src.modules.losses.InterDistanceLoss
+  loss_norm:
+    _target_: src.modules.losses.MaskedNormLoss
+  calc_additional_losses: True
 
 first_stage_model:
   class_name: null

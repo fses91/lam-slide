@@ -4,13 +4,13 @@ task_name: debug
 compile: False
 
 data:
-  batch_size: 32
+  batch_size: 5
   num_workers: 0
   persistent_workers: False
   pin_memory: False
   prefetch_factor: null
-  rand_rotation: True
-  rand_translation: 1
+  # rand_rotation: True
+  # rand_translation: 1
 
 hydra:
   job_logging:
@@ -20,22 +20,26 @@ hydra:
     env_set:
       DEBUG: 1
 
+# logger: null
+
 logger:
   wandb:
     name: debug
 
 trainer:
-  #overfit_batches: 1
+  # overfit_batches: 1
   limit_train_batches: 5
   limit_val_batches: 5
-  #limit_test_batches: 5
-  log_every_n_steps: 10
-  check_val_every_n_epoch: 5
+  limit_test_batches: 5
+  log_every_n_steps: 1
+  check_val_every_n_epoch: 1
   deterministic: True
   num_sanity_val_steps: 0
   max_epochs: 100
   accelerator: cpu
   devices: 1
+  precision: 32-true
+  detect_anomaly: True
 
 log_grads: True
 

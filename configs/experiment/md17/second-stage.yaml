@@ -2,15 +2,18 @@
 
 defaults:
   - /model/md17@model: second-stage
-  - /data: md17_v2
+  - /data: md17
   - override /logger: wandb
   - override /trainer: default
 
 first_stage: False
 test: True
 
+num_entities: 32
+num_timesteps: 30
+
 first_stage_settings:
-  run_id: rcgqbx1s
+  run_id: 9iinbab1
   project: md17-first-stage
   entity: ${oc.env:WANDB_ENTITY}
   overwrites: []
@@ -51,13 +54,14 @@ trainer:
   max_epochs: 1000
   check_val_every_n_epoch: 10
   precision: bf16-mixed
+  limit_val_batches: 5
 
 resume: True
 ckpt_path: null
 
 callbacks:
   model_checkpoint:
-    monitor: val/dist
+    monitor: val/aspirin/ade
     mode: min
   config_lr_scheduler:
     _target_: src.callbacks.config_lr_scheduler.ConfigLRScheduler

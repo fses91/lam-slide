@@ -2,15 +2,16 @@
 
 defaults:
   - /data: nba
-  - /model/nba@model: second-stage
+  - /model/nba@model: second-stage_cond
   - override /logger: wandb
   - override /trainer: default
 
 first_stage: False
-test: False
+test: True
+num_entities: 11
 
 first_stage_settings:
-  run_id: tq9ig2yi
+  run_id: 2ym3vv0n
   project: nba-first-stage
   entity: ${oc.env:WANDB_ENTITY}
   overwrites: []
@@ -18,7 +19,7 @@ first_stage_settings:
   last: False
 
 # Dataset-specific parameters, these are positional mean and std of the train set.
-dataset: score
+dataset: all
 dataset_constants:
   score:
     shift: [47.5787, 25.0110]
@@ -26,6 +27,9 @@ dataset_constants:
   rebound:
     shift: [47.2872, 25.0940]
     scale: 26.5484
+  all:
+    shift: [47.43295, 25.0525]
+    scale: 25.63765
 
 shift: ${dataset_constants.${dataset}.shift}
 scale: ${dataset_constants.${dataset}.scale}
@@ -45,7 +49,7 @@ ckpt_path: null
 
 callbacks:
   model_checkpoint:
-    monitor: val/dist
+    monitor: val/score/loss
     mode: min
   config_lr_scheduler:
     _target_: src.callbacks.config_lr_scheduler.ConfigLRScheduler

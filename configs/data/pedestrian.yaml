@@ -11,6 +11,7 @@ flip_vertical: False
 flip_horizontal: False
 shift: ${shift}
 scale: ${scale}
+num_entities: ${num_entities}
 batch_size: 1024
 drop_last: True
 num_workers: 31

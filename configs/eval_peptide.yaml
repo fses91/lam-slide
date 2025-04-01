@@ -7,11 +7,11 @@ defaults:
 
 task_name: sample
 
-wandb_run_id: r4xbli9m
+wandb_run_id: fa2qwzxw
 wandb_project: peptide-second-stage
 wandb_entity: ${oc.env:WANDB_ENTITY}
 
-ckpt_last: false
+ckpt_last: true
 data_dir: ${paths.data_dir}/mdgen/4AA-sims/test
 trajs_output_dir: ${paths.output_dir}/trajs
 
@@ -42,4 +42,4 @@ no_traj_msm: true
 truncate: null
 msm_lag: 10
 ito: false
-num_workers: 1
+num_workers: 20

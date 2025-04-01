@@ -2,13 +2,16 @@
 
 defaults:
   - /model/md17@model: first-stage
-  - /data: md17_v2
+  - /data: md17
   - override /logger: wandb
   - override /trainer: default
   - _self_
 
 first_stage: True
 test: False
+
+num_timesteps: 30
+num_entities: 32
 
 molecule_name: all
 n_atom_types: 10

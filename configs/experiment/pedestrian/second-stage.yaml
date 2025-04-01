@@ -7,10 +7,12 @@ defaults:
   - override /trainer: default
 
 first_stage: False
+num_timesteps: 20
+num_entities: 10
 test: True
 
 first_stage_settings:
-  run_id: x4dj71ia
+  run_id: bdxpunvb
   project: pedestrian-first-stage
   entity: ${oc.env:WANDB_ENTITY}
   overwrites: []
@@ -56,7 +58,7 @@ ckpt_path: null
 
 callbacks:
   model_checkpoint:
-    monitor: val/dist
+    monitor: val/univ/loss
     mode: min
   config_lr_scheduler:
     _target_: src.callbacks.config_lr_scheduler.ConfigLRScheduler

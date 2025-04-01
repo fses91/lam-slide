@@ -49,7 +49,7 @@ Because our methods reilies on two stage approach:
 1. First stage encoder/decoder
 2. Second stage latent model
 
-we retrieve [wandb](<%5Bwandb%5D(www.https://wandb.ai)>) first stage model information direclty form the api, this simplyfies the workflow a lot, and for the second stage training we only have to provide the RunID of the first stage to the second stage training.
+we retrieve [wandb](<%5Bwandb%5D(www.https://wandb.ai)>) first stage model information directly form the api, this simplifies the workflow a lot, and for the second stage training we only have to provide the RunID of the first stage to the second stage training.
 
 ## Experiments
 
@@ -65,7 +65,7 @@ Download the MD17 dataset in `.npz` format from [here](http://www.sgdml.org/#dat
 # First stage (Encoder-Decoder)
 python experiment=md17/first-stage
 
-# Second stage (Latent)
+# Second stage (Diffusion)
 python experiment=md17/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
@@ -82,7 +82,7 @@ Then move the preprocessed files in the folder `processed_data_diverse` into `da
 # First stage (Encoder-Decoder)
 python experiment=pedestrian/first-stage
 
-# Second stage (Latent)
+# Second stage (Diffusion)
 python experiment=pedestrian/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
@@ -90,7 +90,20 @@ python experiment=pedestrian/second-stage first_stage_settings.run_id=[WB_RUN_ID
 
 #### Data preparation
 
-Download the data from [here](https://github.com/xupei0610/SocialVAE/tree/main/data/nba)
+Download the data from [here](https://github.com/xupei0610/SocialVAE/tree/main/data/nba).
+
+Process the data with following commands.
+
+```python
+# Train
+python scripts/nba/process_4AA.py --data_dir data/social_vae_data/nba/score/train
+python scripts/nba/process_4AA.py --data_dir data/social_vae_data/nba/rebound/train
+
+# Val
+python scripts/nba/process_data.py --data_dir data/social_vae_data/nba/score/val
+python scripts/nba/process_4AA.py --data_dir data/social_vae_data/nba/rebound/val
+
+```
 
 #### Training
 
@@ -98,7 +111,7 @@ Download the data from [here](https://github.com/xupei0610/SocialVAE/tree/main/d
 # First stage (Encoder-Decoder)
 python experiment=nba/first-stage
 
-# Second stage (Latent)
+# Second stage (Diffusion)
 python experiment=nba/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
@@ -112,13 +125,13 @@ Process the data with the following commands.
 
 ```python
 # Train
-python scripts/process_4AA.py --split data/mdgen/splits/4AA_train.csv --outdir data/mdgen/4AA_sims_processed/train --sim_dir data/mdgen/4AA_sims
+python scripts/peptide/process_4AA.py --split data/mdgen/splits/4AA_train.csv --outdir data/mdgen/4AA_sims_processed/train --sim_dir data/mdgen/4AA_sims
 
 # Val
-python scripts/process_4AA.py --split data/mdgen/splits/4AA_val.csv --outdir data/mdgen/4AA_sims_processed/val --sim_dir data/mdgen/4AA_sims
+python scripts/peptide/process_4AA.py --split data/mdgen/splits/4AA_val.csv --outdir data/mdgen/4AA_sims_processed/val --sim_dir data/mdgen/4AA_sims
 
 # Test
-python scripts/process_4AA.py --split data/mdgen/splits/4AA_test.csv --outdir data/mdgen/4AA_sims_processed/test --sim_dir data/mdgen/4AA_sims
+python scripts/peptide/process_4AA.py --split data/mdgen/splits/4AA_test.csv --outdir data/mdgen/4AA_sims_processed/test --sim_dir data/mdgen/4AA_sims
 ```
 
 #### Training
@@ -127,8 +140,32 @@ python scripts/process_4AA.py --split data/mdgen/splits/4AA_test.csv --outdir da
 # First stage (Encoder-Decoder)
 python experiment=peptide/first-stage
 
-# Second stage (Latent)
+# Second stage (Diffusion)
 python experiment=peptide/second-stage first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
+```
+
+### N-Body
+
+#### Data preparation
+
+Process the data with the following commands.
+
+```shell
+./src/datasets/geo_tdm/gen_data.sh
+```
+
+Copy the generates files to `data/datagen`.
+
+#### Training
+
+There are three different scnarious: `SCENARIO=[particle|spring|gravitiy]`
+
+```python
+# First stage (Encoder-Decoder)
+python experiment=nbody/first-stage name=[SCENARIO]
+
+# Second stage (Diffusion)
+python experiment=nbody/second-stage name=[SCENARIO] first_stage_settings.run_id=[WB_RUN_ID] first_stage_settings.project=[WB_PROJECT]
 ```
 
 # Acknowledgments

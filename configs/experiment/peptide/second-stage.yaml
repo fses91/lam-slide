@@ -2,7 +2,7 @@
 
 defaults:
   - /model/peptide@model: second-stage
-  - /data: peptide_atom14_v3
+  - /data: peptide
   - override /logger: wandb
   - override /trainer: default
 
@@ -10,7 +10,7 @@ first_stage: False
 test: False
 
 first_stage_settings:
-  run_id: pa8hz4tn
+  run_id: i8c03xbi
   project: peptide-first-stage
   entity: ${oc.env:WANDB_ENTITY}
   overwrites: []
@@ -19,6 +19,7 @@ first_stage_settings:
 
 datasource: mdgen
 dataset: 4AA-sims
+num_entities: 8
 input_noise: 0
 shift: 0
 scale: 1.0
@@ -30,7 +31,7 @@ logger:
     project: peptide-second-stage
 
 trainer:
-  max_epochs: 600000
+  max_epochs: 1500
   check_val_every_n_epoch: 50
   precision: bf16-mixed
   gradient_clip_val: 0.5
@@ -40,8 +41,10 @@ resume: True
 
 callbacks:
   model_checkpoint:
-    monitor: val/dist
+    monitor: val/loss
     mode: min
+  config_lr_scheduler:
+    _target_: src.callbacks.config_lr_scheduler.ConfigLRScheduler
   sampling:
     _target_: src.callbacks.si_sample_callback.SIAtom14SampleCallback
     data_dir: ${paths.data_dir}/${datasource}/${dataset}/val
@@ -53,6 +56,10 @@ callbacks:
       - VMHV
       - YYTK
       - FART
+      - KCWL
+      - KITV
+      - MHTN
+      - MSTP
 
 tags: []
 seed: 43
