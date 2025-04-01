@@ -1,0 +1,52 @@
+# @package _global_
+
+defaults:
+  - /model/nbody@model: first-stage
+  - /data: nbody
+  - override /logger: wandb
+  - override /trainer: default
+  - _self_
+
+first_stage: True
+test: False
+
+num_timesteps: 30
+num_entities: 10
+
+# Setup from https://github.com/hanjq17/GeoTDM/blob/main/configs/nbody_train_cond.yaml
+trajs:
+  particle:
+    suffix: charged5_initvel1
+  spring:
+    suffix: springs5_initvel1
+  gravity:
+    suffix: gravity10_initvel1
+
+name: gravity
+suffix: ${trajs.${name}.suffix}
+
+scale: 1
+shift: 0
+
+logger:
+  wandb:
+    name: ${name}
+    project: nbody-first-stage
+
+trainer:
+  log_every_n_steps: 10
+  max_epochs: 3_000
+  gradient_clip_val: 0.5
+  check_val_every_n_epoch: 25
+
+resume: True
+ckpt_path: null
+
+callbacks:
+  model_checkpoint:
+    monitor: val/pos_loss
+    mode: min
+  config_lr_scheduler:
+    _target_: src.callbacks.config_lr_scheduler.ConfigLRScheduler
+
+tags: []

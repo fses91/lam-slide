@@ -1,0 +1,60 @@
+# @package _global_
+
+defaults:
+  - /model/nbody@model: second-stage
+  - /data: nbody
+  - override /logger: wandb
+  - override /trainer: default
+
+first_stage: False
+test: True
+
+num_timesteps: 30
+num_entities: 10
+
+# Setup from https://github.com/hanjq17/GeoTDM/blob/main/configs/nbody_train_cond.yaml
+trajs:
+  particle:
+    suffix: charged5_initvel1
+  spring:
+    suffix: springs5_initvel1
+  gravity:
+    suffix: gravity10_initvel1
+
+name: gravity
+suffix: ${trajs.${name}.suffix}
+
+first_stage_settings:
+  run_id: y0eet8x4
+  project: nbody-first-stage
+  entity: ${oc.env:WANDB_ENTITY}
+  overwrites: []
+  model_path: null
+  last: True
+
+scale: 1
+shift: 0
+
+logger:
+  wandb:
+    name: ${name}
+    project: nbody-second-stage
+
+trainer:
+  max_epochs: 1000
+  check_val_every_n_epoch: 1
+  precision: bf16-mixed
+  limit_val_batches: 5
+
+resume: True
+ckpt_path: null
+
+callbacks:
+  model_checkpoint:
+    monitor: val/ade
+    mode: min
+  config_lr_scheduler:
+    _target_: src.callbacks.config_lr_scheduler.ConfigLRScheduler
+
+tags: []
+seed: 43

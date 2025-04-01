@@ -1,0 +1,22 @@
+_target_: src.datasets.nbody.NBodyDataModule
+first_stage: ${first_stage}
+
+root: ${paths.data_dir}/datagen
+name: ${name}
+suffix: ${suffix}
+span: ${num_timesteps}
+force_reprocess: null
+return_index: false
+obs_noise_scale: 0
+rand_rotation: true
+rand_translation: 1
+data_scale: 1
+scale: ${scale}
+shift: ${shift}
+num_entities: ${num_entities}
+batch_size: 32
+drop_last: True
+num_workers: 31
+pin_memory: True
+persistent_workers: True
+prefetch_factor: 2
