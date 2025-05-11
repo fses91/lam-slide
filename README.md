@@ -1,5 +1,3 @@
-![overview](visualizations/overview.png)
-
 <div align="center">
 
 # LaM-SLidE ({La}tent Space {M}odeling of Spatial Dynamical {S}ystems via {Li}nke{d} {E}ntities)
